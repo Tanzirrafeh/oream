@@ -58,7 +58,14 @@ export default function HeaderNav({ activeHub, onSelectHub }: HeaderNavProps) {
           className="flex items-center gap-3 cursor-pointer group"
           onClick={() => onSelectHub('trade')}
         >
-          <DotMark />
+          <img
+            src="/oream_logo.png"
+            alt="Oream"
+            className="size-9 rounded-xl object-cover border border-white/10 shrink-0"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+            }}
+          />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="display text-2xl font-bold tracking-tight text-white group-hover:text-amber-200 transition-colors">
