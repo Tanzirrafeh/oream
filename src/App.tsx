@@ -33,6 +33,7 @@ import { toast } from 'sonner'
 import { getUsdc, buildTxExplorerUrl } from '@/onchain-facts'
 import HeaderNav, { HubId } from './components/HeaderNav'
 import TradeIntelligencePanel, { Currency } from './components/TradeIntelligencePanel'
+import TransferIntelligencePanel from './components/TransferIntelligencePanel'
 import BridgePanel from './BridgePanel'
 import PasskeyPanel from './PasskeyPanel'
 import UnifiedBalancePanel from './UnifiedBalancePanel'
@@ -833,53 +834,61 @@ export default function App() {
           </div>
         )}
 
-        {/* 3. TRANSFER & FUNDING HUB */}
+        {/* 3. TRANSFER & FUNDING HUB (2-Column Responsive Grid) */}
         {activeHub === 'transfer' && (
-          <div className="w-full flex flex-col gap-4">
-            {/* Uniswap-style Sub-navigation Tabs */}
-            <div className="flex items-center justify-start overflow-x-auto pb-1">
-              <div className="flex gap-1.5 p-1 rounded-2xl bg-white/[0.05] border border-white/[0.08] backdrop-blur-md">
-                <button
-                  onClick={() => setTransferSubTab('bridge')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                    transferSubTab === 'bridge'
-                      ? 'bg-white/15 text-white shadow-sm border border-white/10'
-                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
-                  }`}
-                >
-                  <ArrowLeftRight className="size-3.5" />
-                  <span>Cross-Chain Bridge</span>
-                </button>
-                <button
-                  onClick={() => setTransferSubTab('onramp')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                    transferSubTab === 'onramp'
-                      ? 'bg-white/15 text-white shadow-sm border border-white/10'
-                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
-                  }`}
-                >
-                  <CreditCard className="size-3.5" />
-                  <span>Buy / Onramp</span>
-                </button>
-                <button
-                  onClick={() => setTransferSubTab('passkey')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
-                    transferSubTab === 'passkey'
-                      ? 'bg-white/15 text-white shadow-sm border border-white/10'
-                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
-                  }`}
-                >
-                  <Fingerprint className="size-3.5" />
-                  <span>Smart Account (Passkey)</span>
-                </button>
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Rail: Funding Widget with Integrated Sub-Tabs */}
+            <div className="lg:col-span-7 flex flex-col gap-4 max-w-xl mx-auto w-full lg:max-w-none">
+              {/* Integrated Sub-Tabs in Card Header */}
+              <div className="flex items-center justify-start overflow-x-auto pb-0.5">
+                <div className="flex gap-1.5 p-1 rounded-2xl bg-white/[0.05] border border-white/[0.08] backdrop-blur-md w-full sm:w-auto">
+                  <button
+                    onClick={() => setTransferSubTab('bridge')}
+                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      transferSubTab === 'bridge'
+                        ? 'bg-white/15 text-white shadow-sm border border-white/10'
+                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <ArrowLeftRight className="size-3.5" />
+                    <span>Cross-Chain Bridge</span>
+                  </button>
+                  <button
+                    onClick={() => setTransferSubTab('onramp')}
+                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      transferSubTab === 'onramp'
+                        ? 'bg-white/15 text-white shadow-sm border border-white/10'
+                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <CreditCard className="size-3.5" />
+                    <span>Buy / Onramp</span>
+                  </button>
+                  <button
+                    onClick={() => setTransferSubTab('passkey')}
+                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      transferSubTab === 'passkey'
+                        ? 'bg-white/15 text-white shadow-sm border border-white/10'
+                        : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <Fingerprint className="size-3.5" />
+                    <span>Smart Account</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Action Widget */}
+              <div className="w-full">
+                {transferSubTab === 'bridge' && <BridgePanel />}
+                {transferSubTab === 'onramp' && <OnrampPanel />}
+                {transferSubTab === 'passkey' && <PasskeyPanel />}
               </div>
             </div>
 
-            {/* Sub-Panel Rendering */}
-            <div className="w-full max-w-2xl mx-auto">
-              {transferSubTab === 'bridge' && <BridgePanel />}
-              {transferSubTab === 'onramp' && <OnrampPanel />}
-              {transferSubTab === 'passkey' && <PasskeyPanel />}
+            {/* Right Rail: Transfer Intelligence & Context */}
+            <div className="lg:col-span-5 w-full">
+              <TransferIntelligencePanel subTab={transferSubTab} />
             </div>
           </div>
         )}
