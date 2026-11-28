@@ -41,6 +41,7 @@ import OnrampPanel from './OnrampPanel'
 import HistoryPanel from './HistoryPanel'
 import DashboardPanel from './DashboardPanel'
 import PortfolioPanel from './PortfolioPanel'
+import LandingPage from './components/LandingPage'
 
 // ── Contract constants ────────────────────────────────────────────────────────
 const CHAIN_ID = arcTestnet.id // 5042002
@@ -181,7 +182,7 @@ export default function App() {
   const wrongChain = isConnected && chainId !== CHAIN_ID
 
   // Top-level navigation hubs (Uniswap-style)
-  const [activeHub, setActiveHub] = useState<HubId>('trade')
+  const [activeHub, setActiveHub] = useState<HubId>('overview')
   const [portfolioSubTab, setPortfolioSubTab] = useState<PortfolioSubTab>('holdings')
   const [transferSubTab, setTransferSubTab] = useState<TransferSubTab>('bridge')
 
@@ -527,6 +528,9 @@ export default function App() {
 
       {/* ── Main Canvas (Unified max-w-6xl for consistent layout) ────────────── */}
       <main className="w-full max-w-6xl flex flex-col gap-6">
+
+        {/* 0. OVERVIEW / LANDING PAGE */}
+        {activeHub === 'overview' && <LandingPage onSelectHub={setActiveHub} />}
 
         {/* 1. TRADE HUB (2-Column Desktop Grid) */}
         {activeHub === 'trade' && (
@@ -913,6 +917,46 @@ export default function App() {
         )}
 
       </main>
+
+      {/* ── Footer ────────────────────────────────────────────────────────── */}
+      <footer className="w-full max-w-6xl mt-12 py-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div className="flex items-center gap-2">
+          <img
+            src="/oream_logo.png"
+            alt="Oream"
+            className="size-4 rounded-md object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+            }}
+          />
+          <span className="text-zinc-400 font-medium">Oream Protocol</span>
+          <span>• Arc Testnet Sovereign Stablecoins</span>
+        </div>
+        <div className="flex items-center gap-4 text-zinc-400">
+          <a
+            href="https://explorer.testnet.arc.io"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-white transition-colors"
+          >
+            ArcScan Explorer
+          </a>
+          <a
+            href="https://faucet.circle.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-white transition-colors"
+          >
+            Circle Faucet
+          </a>
+          <button
+            onClick={() => setActiveHub('trade')}
+            className="hover:text-amber-300 transition-colors"
+          >
+            Mint App
+          </button>
+        </div>
+      </footer>
     </div>
   )
 }

@@ -1,8 +1,8 @@
 import React from 'react'
 import { ConnectKitButton } from 'connectkit'
-import { Coins, PieChart, ArrowLeftRight, ShieldCheck } from 'lucide-react'
+import { Globe2, Coins, PieChart, ArrowLeftRight, ShieldCheck } from 'lucide-react'
 
-export type HubId = 'trade' | 'portfolio' | 'transfer' | 'reserve'
+export type HubId = 'overview' | 'trade' | 'portfolio' | 'transfer' | 'reserve'
 
 export interface HeaderNavProps {
   activeHub: HubId
@@ -42,6 +42,7 @@ export function DotMark() {
 }
 
 const NAV_ITEMS: { id: HubId; label: string; icon: React.ReactNode }[] = [
+  { id: 'overview', label: 'Overview', icon: <Globe2 className="size-4" /> },
   { id: 'trade', label: 'Trade', icon: <Coins className="size-4" /> },
   { id: 'portfolio', label: 'Portfolio', icon: <PieChart className="size-4" /> },
   { id: 'transfer', label: 'Transfer', icon: <ArrowLeftRight className="size-4" /> },
@@ -56,7 +57,7 @@ export default function HeaderNav({ activeHub, onSelectHub }: HeaderNavProps) {
         {/* Left: Brand */}
         <div
           className="flex items-center gap-3 cursor-pointer group"
-          onClick={() => onSelectHub('trade')}
+          onClick={() => onSelectHub('overview')}
         >
           <img
             src="/oream_logo.png"
