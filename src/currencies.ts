@@ -1,5 +1,5 @@
 /**
- * Shared constants for the xReserve factory and its 25 supported currencies.
+ * Shared constants for the Oream factory and its 25 supported currencies.
  */
 import { keccak256, toBytes } from 'viem'
 import { arcTestnet } from 'viem/chains'

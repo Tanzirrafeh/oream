@@ -1,5 +1,5 @@
 /**
- * xReserve Factory — Multi-Currency Stablecoin Mint
+ * Oream Factory — Multi-Currency Stablecoin Mint
  * Deposit USDC → mint bdtX / eurX / arsX / any country stablecoin at live forex rate
  * Redeem any fxToken back to USDC pro-rata
  */
@@ -164,16 +164,13 @@ type TransferSubTab = 'bridge' | 'onramp' | 'passkey'
 
 // ── Glass style constants ─────────────────────────────────────────────────────
 const cardStyle: React.CSSProperties = {
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
-  background: 'rgba(255,255,255,0.06)',
-  backdropFilter: 'blur(24px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.10)',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
   borderRadius: '24px',
 }
 const innerStyle: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  background: 'var(--surface-muted)',
+  border: '1px solid var(--border)',
   borderRadius: '18px',
 }
 
@@ -640,6 +637,13 @@ export default function App() {
                       const v = e.target.value.replace(/[^0-9.]/g, '')
                       if (v === '' || /^\d*\.?\d*$/.test(v)) setAmount(v)
                     }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        if (tab === 'mint') void handleMint()
+                        else void handleRedeem()
+                      }
+                    }}
                     placeholder="0.00"
                     className="display w-full bg-transparent text-4xl sm:text-5xl font-extralight tabular-nums outline-none placeholder:text-zinc-700 text-white"
                   />
@@ -833,7 +837,9 @@ export default function App() {
 
             {/* Sub-Panel Rendering */}
             <div className="w-full">
-              {portfolioSubTab === 'holdings' && <PortfolioPanel />}
+              {portfolioSubTab === 'holdings' && (
+                <PortfolioPanel onGoToTrade={() => setActiveHub('trade')} />
+              )}
               {portfolioSubTab === 'balances' && <UnifiedBalancePanel />}
               {portfolioSubTab === 'history' && <HistoryPanel />}
             </div>

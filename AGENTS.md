@@ -1,8 +1,8 @@
-# xReserve — Multi-Currency Stablecoin Mint
+# Oream — Multi-Currency Stablecoin Mint
 
 > Built with Arc Studio - money-powered apps in minutes
 
-This is the **project memory** - what Arc Studio remembers about building this app. It helps future agents (or humans) understand and extend the project.
+This is the **project memory** - what Arc Studio remembers about building this app (rebranded from xReserve to Oream). It helps future agents (or humans) understand and extend the project.
 
 ---
 

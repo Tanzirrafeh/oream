@@ -22,11 +22,8 @@ interface TxEntry {
 }
 
 const card: React.CSSProperties = {
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
-  background: 'rgba(255,255,255,0.06)',
-  backdropFilter: 'blur(24px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.10)',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
   borderRadius: '24px',
 }
 

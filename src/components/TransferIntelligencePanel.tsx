@@ -29,18 +29,9 @@ interface BridgeRecord {
 }
 
 const cardStyle: React.CSSProperties = {
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)',
-  background: 'rgba(255,255,255,0.05)',
-  backdropFilter: 'blur(20px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.10)',
-  borderRadius: '24px',
-}
-
-const innerCardStyle: React.CSSProperties = {
-  background: 'rgba(0,0,0,0.25)',
-  border: '1px solid rgba(255,255,255,0.07)',
-  borderRadius: '16px',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  borderRadius: '20px',
 }
 
 function loadSavedHistory(): BridgeRecord[] {
@@ -87,14 +78,14 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
               Circle's <strong>Cross-Chain Transfer Protocol (CCTP)</strong> burns native USDC on the source chain
               and mints identical native USDC directly on Arc Testnet.
             </p>
-            <div className="grid grid-cols-2 gap-2.5 mt-1">
-              <div className="p-3 flex flex-col gap-1" style={innerCardStyle}>
+            <div className="grid grid-cols-2 gap-4 pt-3 border-t border-white/[0.06]">
+              <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-medium text-zinc-400">Security Model</span>
                 <span className="text-xs font-semibold text-emerald-300 flex items-center gap-1">
                   <CheckCircle2 className="size-3" /> Native 1:1 Mint
                 </span>
               </div>
-              <div className="p-3 flex flex-col gap-1" style={innerCardStyle}>
+              <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-medium text-zinc-400">Bridge Slippage</span>
                 <span className="text-xs font-semibold text-emerald-300 flex items-center gap-1">
                   <CheckCircle2 className="size-3" /> 0.00% Guaranteed
@@ -110,13 +101,13 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
                 <Zap className="size-4 text-amber-300" />
                 <h3 className="text-sm font-semibold text-white">Route Speed & Status</h3>
               </div>
-              <span className="text-[11px] text-emerald-400 flex items-center gap-1">
-                <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" /> All Systems Live
+              <span className="text-[11px] text-emerald-400 flex items-center gap-1.5">
+                <span className="size-1.5 rounded-full bg-emerald-400" /> All Systems Live
               </span>
             </div>
 
             <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between p-3 rounded-xl" style={innerCardStyle}>
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                 <div className="flex items-center gap-2.5">
                   <ChainIcon chainId={baseSepolia.id} size={20} />
                   <div>
@@ -130,7 +121,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl" style={innerCardStyle}>
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                 <div className="flex items-center gap-2.5">
                   <ChainIcon chainId={arbitrumSepolia.id} size={20} />
                   <div>
@@ -144,7 +135,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 rounded-xl" style={innerCardStyle}>
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                 <div className="flex items-center gap-2.5">
                   <ChainIcon chainId={sepolia.id} size={20} />
                   <div>
@@ -223,7 +214,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
               </div>
               <div className="flex flex-col gap-2 max-h-48 overflow-y-auto custom-scrollbar">
                 {history.map((tx) => (
-                  <div key={tx.id} className="flex items-center justify-between p-2.5 rounded-xl" style={innerCardStyle}>
+                  <div key={tx.id} className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.02] border border-white/[0.05]">
                     <div>
                       <div className="text-xs font-semibold text-white">{tx.amount} USDC</div>
                       <div className="text-[10px] text-zinc-400">
@@ -251,13 +242,13 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
               Purchase digital dollars with traditional payment methods. Funds are directly settled on-chain without
               requiring an exchange intermediary.
             </p>
-            <div className="grid grid-cols-2 gap-2 mt-1">
-              <div className="p-3 flex flex-col gap-1" style={innerCardStyle}>
-                <span className="text-[11px] text-zinc-400">Supported Methods</span>
+            <div className="grid grid-cols-2 gap-4 pt-3 border-t border-white/[0.06]">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] text-zinc-400 font-medium">Supported Methods</span>
                 <span className="text-xs font-semibold text-white">Debit, Apple/Google Pay, Bank</span>
               </div>
-              <div className="p-3 flex flex-col gap-1" style={innerCardStyle}>
-                <span className="text-[11px] text-zinc-400">Purchase Limits</span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] text-zinc-400 font-medium">Purchase Limits</span>
                 <span className="text-xs font-semibold text-emerald-300">$1 – $10,000 USD</span>
               </div>
             </div>
@@ -288,15 +279,15 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
               Powered by <strong>ERC-4337 Account Abstraction</strong> and WebAuthn. Use your device's biometric
               hardware (FaceID, TouchID, Windows Hello) as your cryptographic private key.
             </p>
-            <div className="flex flex-col gap-2 mt-1">
-              <div className="p-3 flex items-center justify-between" style={innerCardStyle}>
+            <div className="flex flex-col gap-2 mt-2 pt-3 border-t border-white/[0.06]">
+              <div className="py-2.5 px-3 rounded-xl bg-white/[0.02] border border-white/[0.05] flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="size-3.5 text-emerald-400" />
                   <span className="text-xs text-white">No Seed Phrases Required</span>
                 </div>
                 <CheckCircle2 className="size-3.5 text-emerald-400" />
               </div>
-              <div className="p-3 flex items-center justify-between" style={innerCardStyle}>
+              <div className="py-2.5 px-3 rounded-xl bg-white/[0.02] border border-white/[0.05] flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Fuel className="size-3.5 text-amber-300" />
                   <span className="text-xs text-white">Gas Sponsored (Circle Paymaster)</span>

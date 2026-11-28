@@ -342,7 +342,7 @@ export default function OnrampPanel() {
       <div className="flex items-start gap-2 rounded-2xl px-4 py-3" style={{ ...card, background: 'rgba(255,255,255,0.06)' }}>
         <RefreshCw className="size-4 mt-0.5 shrink-0" style={{ color: 'var(--muted)' }} />
         <p className="text-xs" style={{ color: 'var(--muted)' }}>
-          This is Circle's hosted fiat-on-ramp. KYC, payment processing, and compliance are handled by Circle — no card data ever touches xReserve. After settlement, you can mint any country stablecoin from the Mint tab.
+          This is Circle's hosted fiat-on-ramp. KYC, payment processing, and compliance are handled by Circle — no card data ever touches Oream. After settlement, you can mint any country stablecoin from the Mint tab.
         </p>
       </div>
 

@@ -70,7 +70,7 @@ function FreshnessDot({ updatedAt }: { updatedAt: bigint | undefined }) {
   return (
     <span
       className="inline-block size-2.5 rounded-full shrink-0"
-      style={{ background: color, boxShadow: `0 0 4px ${color}` }}
+      style={{ background: color }}
       title={label}
     />
   )
@@ -126,7 +126,7 @@ function CurrencyRow({ code, name, flag, ticker, refetchKey }: {
 
   return (
     <div className="flex items-center gap-3 px-4 py-3 rounded-2xl"
-         style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' }}>
+         style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '16px' }}>
 
       {/* Flag + name */}
       <span className="text-xl shrink-0">{flag}</span>

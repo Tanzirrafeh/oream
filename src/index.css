@@ -1,66 +1,101 @@
+/* Hallmark · v2.0.0 */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Dark "Finance Bento" theme: black canvas, translucent glass cards, lime accent. */
+/* Institutional Treasury & Forex Terminal: quiet neutral canvas, precision data */
 :root {
   color-scheme: dark;
-  /* black canvas with soft blue and pink glows, like the bento cards' core light */
-  --bg-gradient:
-    radial-gradient(70% 38% at 12% 0%, rgba(46, 67, 255, 0.26) 0%, transparent 70%),
-    radial-gradient(55% 34% at 92% 6%, rgba(255, 42, 133, 0.14) 0%, transparent 70%),
-    #000;
-  --surface: rgba(255, 255, 255, 0.06);
-  --surface-strong: #fff;          /* active segment / pill background */
-  --surface-muted: rgba(255, 255, 255, 0.04);
-  --ink: #fff;
-  --ink-2: rgba(255, 255, 255, 0.8);
-  --muted: rgba(255, 255, 255, 0.56);
-  --subtle: rgba(255, 255, 255, 0.38);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.4);
+  --bg: #090a0d;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --surface-strong: #f4f4f6;
+  --surface-muted: rgba(255, 255, 255, 0.025);
+  --ink: #f5f5f7;
+  --ink-2: #d4d4d8;
+  --muted: #a1a1aa;
+  --subtle: #71717a;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --accent: #E8FF1F;
-  --accent-hover: #E8FF1F;
+  --accent-ink: #090a0d;
+  --accent-hover: #d4ec13;
   --focus: #E8FF1F;
-  --success: #7ce3a4;
-  --danger: #ff7a95;
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --font-sans: Geist, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
 }
 
 * {
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
-  font-family: Geist, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  color: #fff;
-  min-height: 100dvh;
-  background: var(--bg-gradient);
+  padding: 0;
+  overflow-x: clip;
 }
 
-.display { font-family: Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.03em; }
-.mono { font-family: 'Geist Mono', ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  min-height: 100dvh;
+  background-color: var(--bg);
+}
 
-/* Lime buttons need dark text (these use the accent colour as background). */
-[style*="background: var(--accent)"] { color: #0b0b0c !important; }
+.display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
 
-/* Inputs: readable placeholder and caret on the dark canvas. */
-input { color: inherit; caret-color: #E8FF1F; }
-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Universal accessible focus ring at >3:1 contrast */
+:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Subtle physical response on active controls */
+button:active:not(:disabled),
+a:active,
+[role="button"]:active {
+  transform: scale(0.99);
+}
+
+/* Accent buttons: dark ink on lime */
+[style*="background: var(--accent)"],
+[style*="background: #E8FF1F"] {
+  color: var(--accent-ink) !important;
+}
+
+/* Form inputs */
+input {
+  color: inherit;
+  caret-color: var(--focus);
+}
+input::placeholder {
+  color: var(--subtle);
+}
 
 /* Custom sleek scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-muted);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--border);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--border-strong);
 }

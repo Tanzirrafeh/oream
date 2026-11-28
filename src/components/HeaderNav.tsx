@@ -62,9 +62,9 @@ export default function HeaderNav({ activeHub, onSelectHub }: HeaderNavProps) {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="display text-2xl font-bold tracking-tight text-white group-hover:text-amber-200 transition-colors">
-                xReserve
+                Oream
               </h1>
-              <span className="hidden md:inline-flex text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400">
+              <span className="hidden md:inline-flex text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-400">
                 v2.0
               </span>
             </div>
@@ -105,7 +105,7 @@ export default function HeaderNav({ activeHub, onSelectHub }: HeaderNavProps) {
           >
             <span
               className="size-2 rounded-full"
-              style={{ background: '#7ce3a4', boxShadow: '0 0 6px #7ce3a4' }}
+              style={{ background: '#7ce3a4' }}
             />
             Arc Testnet
           </span>

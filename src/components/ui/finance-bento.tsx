@@ -122,9 +122,9 @@ const CSS = `.fpb{font-family:Geist,ui-sans-serif,system-ui,-apple-system,sans-s
 .fpb .vb-mark{display:grid;grid-template-columns:repeat(5,3px);grid-template-rows:repeat(3,3px);gap:2px}
 .fpb .vb-mark i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.16);transition:background .3s}
 .fpb .vb-mark i.on{background:var(--vb-on)}
-.fpb .vb-badge:hover .vb-mark i.on{animation:vbw .9s cubic-bezier(.3,1.4,.4,1) calc(var(--x)*60ms) 1}
+.fpb .vb-badge:hover .vb-mark i.on{animation:vbw .7s cubic-bezier(.16,1,.3,1) calc(var(--x)*60ms) 1}
 .fpb .vb-badge:hover .vb-mark i:not(.on){background:color-mix(in oklab,var(--vb-on) 22%,transparent)}
-@keyframes vbw{0%,100%{transform:none}40%{transform:translateY(-2px) scale(1.35)}}
+@keyframes vbw{0%,100%{transform:none}50%{transform:translateY(-2px)}}
 .fpb .vb-by{color:rgba(255,255,255,.5)}
 .fpb .vb-arr{height:12px;width:0;margin-left:-9px;opacity:0;transform:translate(-4px,4px);transition:all .3s cubic-bezier(.2,.9,.25,1)}
 .fpb .vb-badge:hover .vb-arr{width:12px;margin-left:0;opacity:1;transform:none}

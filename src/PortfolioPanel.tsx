@@ -1,5 +1,5 @@
 /**
- * PortfolioPanel: the connected wallet's xReserve holdings in the Finance Bento layout.
+ * PortfolioPanel: the connected wallet's Oream holdings in the Finance Bento layout.
  * All numbers come from usePortfolioData (live contract reads + explorer events).
  */
 import { useMemo } from 'react'
@@ -10,25 +10,42 @@ import { usePortfolioData } from './usePortfolioData'
 import { buildBento } from './portfolioBento'
 
 const card: React.CSSProperties = {
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
-  background: 'rgba(255,255,255,0.06)',
-  backdropFilter: 'blur(24px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.12)',
-  borderRadius: '24px',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  borderRadius: '20px',
 }
 
-function EmptyState({ icon, text, hint }: { icon: React.ReactNode; text: string; hint?: string }) {
+interface EmptyStateProps {
+  icon: React.ReactNode
+  text: string
+  hint?: string
+  action?: { label: string; onClick: () => void }
+}
+
+function EmptyState({ icon, text, hint, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-2 py-12 px-6 text-center" style={card}>
+    <div className="flex flex-col items-center gap-3 py-12 px-6 text-center" style={card}>
       {icon}
       <p className="text-sm" style={{ color: 'var(--muted)' }}>{text}</p>
-      {hint && <p className="text-xs" style={{ color: 'var(--subtle)' }}>{hint}</p>}
+      {hint && <p className="text-xs max-w-md" style={{ color: 'var(--subtle)' }}>{hint}</p>}
+      {action && (
+        <button
+          onClick={action.onClick}
+          className="mt-2 text-xs font-semibold px-4 py-2 rounded-xl transition-all hover:opacity-90 active:scale-95"
+          style={{ background: 'var(--accent)', color: 'var(--accent-ink, #090a0d)' }}
+        >
+          {action.label}
+        </button>
+      )}
     </div>
   )
 }
 
-export default function PortfolioPanel() {
+export interface PortfolioPanelProps {
+  onGoToTrade?: () => void
+}
+
+export default function PortfolioPanel({ onGoToTrade }: PortfolioPanelProps = {}) {
   const { address, isConnected } = useAccount()
   const { data, refresh } = usePortfolioData(address)
 
@@ -85,8 +102,9 @@ export default function PortfolioPanel() {
       {data.status === 'ready' && data.registeredCount > 0 && data.holdings.length === 0 && (
         <EmptyState
           icon={<PieChart className="size-7" style={{ color: 'var(--subtle)' }} />}
-          text="You don't hold any xReserve tokens yet"
-          hint={`Mint one in the Mint tab. Wallet USDC: ${data.walletUsdc.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}
+          text="You don't hold any Oream tokens yet"
+          hint={`Mint country stablecoins with USDC. Wallet balance: ${data.walletUsdc.toLocaleString('en-US', { maximumFractionDigits: 2 })} USDC`}
+          action={onGoToTrade ? { label: 'Mint Stablecoins →', onClick: onGoToTrade } : undefined}
         />
       )}
 

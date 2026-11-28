@@ -49,18 +49,9 @@ function fmt(n: bigint | undefined, decimals: number, dp = 2): string {
 }
 
 const cardStyle: React.CSSProperties = {
-  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)',
-  background: 'rgba(255,255,255,0.05)',
-  backdropFilter: 'blur(20px) saturate(180%)',
-  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.1)',
-  borderRadius: '24px',
-}
-
-const innerCardStyle: React.CSSProperties = {
-  background: 'rgba(0,0,0,0.25)',
-  border: '1px solid rgba(255,255,255,0.07)',
-  borderRadius: '18px',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  borderRadius: '20px',
 }
 
 export default function TradeIntelligencePanel({
@@ -124,7 +115,7 @@ export default function TradeIntelligencePanel({
                 </span>
                 <span
                   className="size-2 rounded-full shrink-0"
-                  style={{ background: freshDotColor, boxShadow: `0 0 6px ${freshDotColor}` }}
+                  style={{ background: freshDotColor }}
                   title={freshDotTitle}
                 />
               </div>
@@ -162,9 +153,9 @@ export default function TradeIntelligencePanel({
           )}
         </div>
 
-        {/* Metric Tiles */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="p-3.5 flex flex-col gap-1" style={innerCardStyle}>
+        {/* Metric Dividers without Box-in-Box */}
+        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-white/[0.06]">
+          <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
               <Coins className="size-3.5 text-amber-300" />
               <span>Circulating Supply</span>
@@ -175,7 +166,7 @@ export default function TradeIntelligencePanel({
             <span className="text-[11px] text-zinc-500 font-medium">{currency.ticker}</span>
           </div>
 
-          <div className="p-3.5 flex flex-col gap-1" style={innerCardStyle}>
+          <div className="flex flex-col gap-1">
             <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
               <TrendingUp className="size-3.5 text-emerald-400" />
               <span>USDC Reserve</span>
@@ -229,7 +220,7 @@ export default function TradeIntelligencePanel({
             placeholder="Search currency, flag, or ticker..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-black/30 border border-white/10 text-white placeholder:text-zinc-600 focus:outline-none focus:border-amber-400/40 transition-colors"
+            className="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-white/[0.03] border border-white/[0.08] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/20 transition-colors"
           />
         </div>
 
@@ -268,7 +259,7 @@ export default function TradeIntelligencePanel({
                     </div>
                   </div>
                   {isSelected ? (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-medium text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full">
                       Active
                     </span>
                   ) : (

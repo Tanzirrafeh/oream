@@ -1,8 +1,8 @@
-# xReserve — Multi-Currency USDC-Backed Stablecoin Platform
+# Oream — Multi-Currency USDC-Backed Stablecoin Platform
 
 > Built with [Arc Studio](https://studio.arc.io)
 
-xReserve is a decentralized platform on Arc Testnet that lets anyone deposit USDC and instantly mint a stablecoin pegged to their local currency — bdtX for Bangladeshi Taka, eurX for Euro, ngnX for Nigerian Naira, and 22 more. Every token is fully backed 1:1 by real USDC held in an on-chain reserve pool. No custodian, no trust, no paperwork. Just deposit USDC, get your local stablecoin, and redeem it back at any time.
+Oream (formerly xReserve) is a decentralized platform on Arc Testnet that lets anyone deposit USDC and instantly mint a stablecoin pegged to their local currency — bdtX for Bangladeshi Taka, eurX for Euro, ngnX for Nigerian Naira, and 22 more. Every token is fully backed 1:1 by real USDC held in an on-chain reserve pool. No custodian, no trust, no paperwork. Just deposit USDC, get your local stablecoin, and redeem it back at any time.
 
 ---
 
