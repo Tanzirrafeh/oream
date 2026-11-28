@@ -2,11 +2,11 @@
  * BridgePanel — CCTP cross-chain USDC bridge → Arc Testnet
  * Uses @circle-fin/app-kit + @circle-fin/adapter-viem-v2 with wagmi connector
  */
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useAccount, useChainId, useSwitchChain, useReadContract } from 'wagmi'
 import { createViemAdapterFromProvider } from '@circle-fin/adapter-viem-v2'
 import { AppKit } from '@circle-fin/app-kit'
-import { erc20Abi, formatUnits, type EIP1193Provider } from 'viem'
+import { erc20Abi, formatUnits, parseUnits, type EIP1193Provider } from 'viem'
 import { sepolia, baseSepolia, arbitrumSepolia } from 'viem/chains'
 import {
   ArrowRight,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { getUsdc } from '@/onchain-facts'
+import ChainIcon from './components/ChainIcon'
 
 const appKit = new AppKit()
 
@@ -26,14 +27,13 @@ export interface SourceChain {
   name: string
   kitId: string          // App Kit chain identifier
   chainId: number        // wagmi / viem numeric chain ID
-  flag: string
-  color: string
+  latency: string
 }
 
 export const SOURCE_CHAINS: SourceChain[] = [
-  { name: 'Base Sepolia',     kitId: 'Base_Sepolia',     chainId: baseSepolia.id,     flag: '🔵', color: '#0052FF' },
-  { name: 'Arbitrum Sepolia', kitId: 'Arbitrum_Sepolia', chainId: arbitrumSepolia.id, flag: '🔷', color: '#28A0F0' },
-  { name: 'Ethereum Sepolia', kitId: 'Ethereum_Sepolia', chainId: sepolia.id,         flag: '⟠', color: '#627EEA' },
+  { name: 'Base Sepolia',     kitId: 'Base_Sepolia',     chainId: baseSepolia.id,     latency: '~1–2 min' },
+  { name: 'Arbitrum Sepolia', kitId: 'Arbitrum_Sepolia', chainId: arbitrumSepolia.id, latency: '~1–2 min' },
+  { name: 'Ethereum Sepolia', kitId: 'Ethereum_Sepolia', chainId: sepolia.id,         latency: '~12–15 min' },
 ]
 
 type BridgeStep = 'approve' | 'burn' | 'fetchAttestation' | 'mint'
@@ -42,6 +42,15 @@ interface StepState {
   state: 'pending' | 'active' | 'success' | 'error'
   txHash?: string
   explorerUrl?: string
+}
+
+interface BridgeRecord {
+  id: string
+  amount: string
+  fromChain: string
+  toChain: string
+  timestamp: number
+  txHash?: string
 }
 
 const STEP_LABELS: Record<BridgeStep, string> = {
@@ -82,9 +91,20 @@ export default function BridgePanel() {
   })
   const [done, setDone] = useState(false)
 
-  // Source chain USDC balance
-  const sourceUsdcAddress = getUsdc(source.chainId)?.address as `0x${string}` | undefined
-  const { data: sourceBalance } = useReadContract({
+  const isMountedRef = useRef(true)
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+
+  // Source chain USDC configuration
+  const sourceUsdcInfo = getUsdc(source.chainId)
+  const sourceUsdcAddress = sourceUsdcInfo?.address as `0x${string}` | undefined
+  const sourceDecimals = sourceUsdcInfo?.decimals ?? 6
+
+  const { data: sourceBalance, refetch: refetchSourceBalance } = useReadContract({
     address: sourceUsdcAddress,
     abi: erc20Abi,
     functionName: 'balanceOf',
@@ -103,10 +123,26 @@ export default function BridgePanel() {
     setDone(false)
   }
 
+  const parsedAmountBigInt = (() => {
+    try {
+      const trimmed = amount.trim()
+      if (!trimmed || parseFloat(trimmed) <= 0) return 0n
+      return parseUnits(trimmed, sourceDecimals)
+    } catch {
+      return 0n
+    }
+  })()
+
+  const hasInsufficientBalance =
+    sourceBalance !== undefined && parsedAmountBigInt > 0n && parsedAmountBigInt > sourceBalance
+
   async function handleBridge() {
-    if (!connector || !amount || parseFloat(amount) <= 0) return
+    if (!connector || parsedAmountBigInt <= 0n || hasInsufficientBalance || bridging) return
     resetSteps()
     setBridging(true)
+
+    // Listener cleanup helper
+    let cleanupListener: (() => void) | null = null
 
     try {
       // Switch wallet to source chain if needed
@@ -119,7 +155,8 @@ export default function BridgePanel() {
 
       // Track step progress via kit events
       /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment */
-      appKit.on('bridgeStep' as Parameters<typeof appKit.on>[0], (event: unknown) => {
+      const handleStepEvent = (event: unknown) => {
+        if (!isMountedRef.current) return
         const e = event as Record<string, any>
         const step = e?.step as Record<string, any> | undefined
         if (!step) return
@@ -133,7 +170,16 @@ export default function BridgePanel() {
             explorerUrl: step.explorerUrl as string | undefined,
           },
         }))
-      })
+      }
+
+      appKit.on('bridgeStep' as Parameters<typeof appKit.on>[0], handleStepEvent)
+      cleanupListener = () => {
+        try {
+          appKit.off('bridgeStep' as Parameters<typeof appKit.off>[0], handleStepEvent)
+        } catch {
+          // ignore
+        }
+      }
       /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment */
 
       /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
@@ -147,21 +193,30 @@ export default function BridgePanel() {
       if (result.state === 'success') {
         setDone(true)
         toast.success(`Bridged ${amount} USDC to Arc Testnet!`)
+        void refetchSourceBalance()
 
-        // Persist to local bridge history
+        // Safely persist to local bridge history
         try {
-          const current = JSON.parse(localStorage.getItem('xreserve_bridge_history') || '[]')
-          const updated = [
-            {
-              id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              amount,
-              fromChain: source.name,
-              toChain: 'Arc Testnet',
-              timestamp: Date.now(),
-            },
-            ...current,
-          ].slice(0, 10)
+          const raw = localStorage.getItem('xreserve_bridge_history')
+          let safeArray: BridgeRecord[] = []
+          if (raw) {
+            const parsed: unknown = JSON.parse(raw)
+            if (Array.isArray(parsed)) {
+              safeArray = parsed as BridgeRecord[]
+            }
+          }
+
+          const newRecord: BridgeRecord = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            amount,
+            fromChain: source.name,
+            toChain: 'Arc Testnet',
+            timestamp: Date.now(),
+          }
+
+          const updated = [newRecord, ...safeArray].slice(0, 10)
           localStorage.setItem('xreserve_bridge_history', JSON.stringify(updated))
+          window.dispatchEvent(new Event('xreserve-bridge-history-update'))
         } catch {
           // ignore
         }
@@ -178,12 +233,15 @@ export default function BridgePanel() {
         toast.error('Bridge error: ' + msg.slice(0, 80))
       }
     } finally {
-      setBridging(false)
+      if (cleanupListener) cleanupListener()
+      if (isMountedRef.current) {
+        setBridging(false)
+      }
     }
   }
 
   const amountNum = parseFloat(amount) || 0
-  const canBridge = !!connector && amountNum > 0 && !bridging
+  const canBridge = !!connector && amountNum > 0 && !hasInsufficientBalance && !bridging
 
   return (
     <div className="flex flex-col gap-4 w-full">
@@ -195,10 +253,10 @@ export default function BridgePanel() {
           style={{ background: 'linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899,#f59e0b,#10b981)' }}
         />
 
-        {/* Info Banner */}
-        <div className="flex items-start gap-2.5 rounded-2xl px-3.5 py-2.5 bg-indigo-500/[0.08] border border-indigo-500/20">
-          <ShieldCheck className="size-4 mt-0.5 shrink-0 text-indigo-400" />
-          <p className="text-xs text-indigo-200 leading-relaxed">
+        {/* Info Banner (Unified Emerald Tone) */}
+        <div className="flex items-start gap-2.5 rounded-2xl px-3.5 py-2.5 bg-emerald-500/[0.06] border border-emerald-500/15">
+          <ShieldCheck className="size-4 mt-0.5 shrink-0 text-emerald-400" />
+          <p className="text-xs text-emerald-200/90 leading-relaxed">
             Deposit native USDC from external testnets to Arc Testnet via Circle CCTP. Zero slippage, 1:1 burn & mint.
           </p>
         </div>
@@ -212,6 +270,7 @@ export default function BridgePanel() {
               return (
                 <button
                   key={sc.kitId}
+                  disabled={bridging}
                   onClick={() => {
                     setSource(sc)
                     resetSteps()
@@ -220,9 +279,9 @@ export default function BridgePanel() {
                     isSelected
                       ? 'bg-white/15 text-white font-semibold border border-white/20 shadow-md ring-1 ring-white/10'
                       : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.07]'
-                  }`}
+                  } disabled:opacity-50 disabled:cursor-not-allowed`}
                 >
-                  <span className="text-sm">{sc.flag}</span>
+                  <ChainIcon chainId={sc.chainId} size={16} />
                   <span className="truncate">{sc.name.replace(' Sepolia', '')}</span>
                 </button>
               )
@@ -230,35 +289,35 @@ export default function BridgePanel() {
           </div>
         </div>
 
-        {/* Route Visualizer */}
-        <div className="p-3.5 rounded-2xl bg-black/30 border border-white/10 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="size-8 rounded-xl bg-white/10 flex items-center justify-center text-sm font-semibold">
-              {source.flag}
+        {/* Route Visualizer with Latency Badge */}
+        <div className="p-3.5 rounded-2xl bg-black/30 border border-white/10 flex items-center justify-between min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+              <ChainIcon chainId={source.chainId} size={18} />
             </div>
-            <div>
-              <div className="text-xs font-semibold text-white">{source.name}</div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-white truncate">{source.name}</div>
               <div className="text-[10px] text-zinc-400">Source Network</div>
             </div>
           </div>
 
-          <div className="flex flex-col items-center px-2">
-            <span className="text-[10px] font-mono text-amber-300 flex items-center gap-1">
-              <Zap className="size-3" /> CCTP
+          <div className="flex flex-col items-center px-2 shrink-0">
+            <span className="text-[10px] font-mono text-amber-300 flex items-center gap-1 font-semibold">
+              <Zap className="size-3" /> {source.latency}
             </span>
             <div className="flex items-center gap-1 my-0.5">
               <div className="w-8 sm:w-12 h-px bg-gradient-to-r from-transparent via-amber-300 to-amber-300" />
               <ArrowRight className="size-3 text-amber-300" />
             </div>
-            <span className="text-[9px] text-zinc-500">Zero Slippage</span>
+            <span className="text-[9px] text-zinc-500">Circle CCTP</span>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="size-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xs tracking-wider">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xs tracking-wider shrink-0">
               ARC
             </div>
-            <div>
-              <div className="text-xs font-semibold text-white">Arc Testnet</div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-white truncate">Arc Testnet</div>
               <div className="text-[10px] text-emerald-400">Destination</div>
             </div>
           </div>
@@ -269,35 +328,48 @@ export default function BridgePanel() {
           <div className="text-xs text-zinc-400 font-medium mb-1">Bridge Amount</div>
           <input
             inputMode="decimal"
+            disabled={bridging}
             value={amount}
             onChange={(e) => {
               const v = e.target.value.replace(/[^0-9.]/g, '')
               if (v === '' || /^\d*\.?\d*$/.test(v)) setAmount(v)
             }}
             placeholder="0.00"
-            className="display w-full bg-transparent text-4xl sm:text-5xl font-extralight tabular-nums outline-none placeholder:text-zinc-700 text-white"
+            className="display w-full bg-transparent text-4xl sm:text-5xl font-extralight tabular-nums outline-none placeholder:text-zinc-700 text-white disabled:opacity-50"
           />
           <div className="mt-2.5 flex items-center justify-between">
             <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200">
               USDC
             </span>
-            <button
-              onClick={() => sourceBalance && setAmount(formatUnits(sourceBalance, 6))}
-              disabled={!sourceBalance}
-              className="text-xs font-semibold text-amber-300 hover:text-amber-200 disabled:opacity-40 tabular-nums transition-colors"
-            >
-              {sourceBalance !== undefined
-                ? `Balance: ${parseFloat(formatUnits(sourceBalance, 6)).toLocaleString('en-US', { maximumFractionDigits: 2 })} USDC · Max`
-                : 'Balance: 0.00'}
-            </button>
+            {address ? (
+              <button
+                disabled={bridging || !sourceBalance}
+                onClick={() => sourceBalance && setAmount(formatUnits(sourceBalance, sourceDecimals))}
+                className="text-xs font-semibold text-amber-300 hover:text-amber-200 disabled:opacity-40 tabular-nums transition-colors"
+              >
+                {sourceBalance !== undefined
+                  ? `Balance: ${parseFloat(formatUnits(sourceBalance, sourceDecimals)).toLocaleString('en-US', { maximumFractionDigits: 2 })} USDC · Max`
+                  : 'Fetching balance…'}
+              </button>
+            ) : (
+              <span className="text-xs text-zinc-500">Connect wallet</span>
+            )}
           </div>
         </div>
+
+        {/* Insufficient Balance Alert */}
+        {hasInsufficientBalance && (
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+            <AlertCircle className="size-4 shrink-0" />
+            <span>Insufficient USDC balance on {source.name}.</span>
+          </div>
+        )}
 
         {/* Action Button (Cohesive #E8FF1F CTA) */}
         <button
           disabled={!canBridge}
           onClick={() => { void handleBridge() }}
-          className="w-full rounded-2xl py-4 text-sm font-semibold transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-black shadow-lg"
+          className="w-full rounded-2xl py-4 text-sm font-semibold transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 text-black shadow-lg"
           style={{ background: '#E8FF1F', boxShadow: '0 8px 24px -6px rgba(232,255,31,0.4)' }}
         >
           {bridging ? (
@@ -305,6 +377,8 @@ export default function BridgePanel() {
               <Loader2 className="size-4 animate-spin" />
               Bridging in progress…
             </span>
+          ) : hasInsufficientBalance ? (
+            'Insufficient USDC Balance'
           ) : (
             `Bridge ${amountNum > 0 ? `${amountNum} ` : ''}USDC → Arc Testnet`
           )}

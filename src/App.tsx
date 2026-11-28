@@ -193,6 +193,12 @@ export default function App() {
   const [currency, setCurrency] = useState<Currency>(CURRENCIES[0]) // BDT default
   const [amount, setAmount] = useState('')
   const [dropOpen, setDropOpen] = useState(false)
+  const [nowSecs, setNowSecs] = useState(() => Math.floor(Date.now() / 1000))
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowSecs(Math.floor(Date.now() / 1000)), 15_000)
+    return () => clearInterval(timer)
+  }, [])
 
   const { rates, loading: ratesLoading, error: ratesError, updatedAt: ratesAt, refresh: refreshRates } = useForexRates()
 
@@ -493,7 +499,7 @@ export default function App() {
   const showPriceImpact = priceImpactPct >= 10
 
   const rateAgeSecs = onChainRateUpdatedAt && onChainRateUpdatedAt > 0n
-    ? Math.floor(Date.now() / 1000) - Number(onChainRateUpdatedAt)
+    ? nowSecs - Number(onChainRateUpdatedAt)
     : null
 
   const rateFreshness: 'green' | 'yellow' | 'red' | 'none' = (() => {
@@ -887,7 +893,7 @@ export default function App() {
             </div>
 
             {/* Right Rail: Transfer Intelligence & Context */}
-            <div className="lg:col-span-5 w-full">
+            <div className="lg:col-span-5 w-full max-w-xl mx-auto lg:max-w-none">
               <TransferIntelligencePanel subTab={transferSubTab} />
             </div>
           </div>

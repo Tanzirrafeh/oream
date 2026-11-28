@@ -6,13 +6,14 @@ import {
   Droplets,
   Clock,
   Lock,
-  Key,
   CreditCard,
   CheckCircle2,
   HelpCircle,
   Activity,
-  Sparkles,
+  Fuel,
 } from 'lucide-react'
+import { sepolia, baseSepolia, arbitrumSepolia } from 'viem/chains'
+import ChainIcon from './ChainIcon'
 
 export interface TransferIntelligencePanelProps {
   subTab: 'bridge' | 'onramp' | 'passkey'
@@ -42,17 +43,32 @@ const innerCardStyle: React.CSSProperties = {
   borderRadius: '16px',
 }
 
-export default function TransferIntelligencePanel({ subTab }: TransferIntelligencePanelProps) {
-  const [history, setHistory] = useState<BridgeRecord[]>([])
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('xreserve_bridge_history')
-      if (saved) {
-        setHistory(JSON.parse(saved) as BridgeRecord[])
+function loadSavedHistory(): BridgeRecord[] {
+  try {
+    const saved = localStorage.getItem('xreserve_bridge_history')
+    if (saved) {
+      const parsed: unknown = JSON.parse(saved)
+      if (Array.isArray(parsed)) {
+        return parsed as BridgeRecord[]
       }
-    } catch {
-      // ignore
+    }
+  } catch {
+    // ignore
+  }
+  return []
+}
+
+export default function TransferIntelligencePanel({ subTab }: TransferIntelligencePanelProps) {
+  const [history, setHistory] = useState<BridgeRecord[]>(loadSavedHistory)
+
+  // Listen for live bridge completion events dispatched from BridgePanel
+  useEffect(() => {
+    const handleUpdate = () => {
+      setHistory(loadSavedHistory())
+    }
+    window.addEventListener('xreserve-bridge-history-update', handleUpdate)
+    return () => {
+      window.removeEventListener('xreserve-bridge-history-update', handleUpdate)
     }
   }, [])
 
@@ -87,7 +103,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
             </div>
           </div>
 
-          {/* Network Finality Matrix */}
+          {/* Network Finality Matrix with Vector Icons */}
           <div className="p-5 flex flex-col gap-3.5" style={cardStyle}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -102,7 +118,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between p-3 rounded-xl" style={innerCardStyle}>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base">🔵</span>
+                  <ChainIcon chainId={baseSepolia.id} size={20} />
                   <div>
                     <div className="text-xs font-semibold text-white">Base Sepolia</div>
                     <div className="text-[11px] text-zinc-400">Fast attestation</div>
@@ -116,7 +132,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
 
               <div className="flex items-center justify-between p-3 rounded-xl" style={innerCardStyle}>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base">🔷</span>
+                  <ChainIcon chainId={arbitrumSepolia.id} size={20} />
                   <div>
                     <div className="text-xs font-semibold text-white">Arbitrum Sepolia</div>
                     <div className="text-[11px] text-zinc-400">Fast attestation</div>
@@ -130,7 +146,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
 
               <div className="flex items-center justify-between p-3 rounded-xl" style={innerCardStyle}>
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base">⟠</span>
+                  <ChainIcon chainId={sepolia.id} size={20} />
                   <div>
                     <div className="text-xs font-semibold text-white">Ethereum Sepolia</div>
                     <div className="text-[11px] text-zinc-400">PoS Casper finality</div>
@@ -161,7 +177,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
                   <div className="text-xs font-medium text-white group-hover:text-cyan-300 transition-colors">
                     Circle USDC Faucet
                   </div>
-                  <div className="text-[10px] text-zinc-400">Get Sepolia / Base USDC</div>
+                  <div className="text-[10px] text-zinc-400">Sepolia / Base / Arb USDC</div>
                 </div>
                 <ExternalLink className="size-3 text-zinc-500 group-hover:text-cyan-300 transition-colors" />
               </a>
@@ -180,10 +196,25 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
                 </div>
                 <ExternalLink className="size-3 text-zinc-500 group-hover:text-cyan-300 transition-colors" />
               </a>
+
+              <a
+                href="https://explorer.testnet.arc.io"
+                target="_blank"
+                rel="noreferrer"
+                className="sm:col-span-2 flex items-center justify-between p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-colors group"
+              >
+                <div>
+                  <div className="text-xs font-medium text-white group-hover:text-cyan-300 transition-colors">
+                    Arc Testnet Explorer
+                  </div>
+                  <div className="text-[10px] text-zinc-400">Inspect blocks, contracts & transactions</div>
+                </div>
+                <ExternalLink className="size-3 text-zinc-500 group-hover:text-cyan-300 transition-colors" />
+              </a>
             </div>
           </div>
 
-          {/* Recent Bridge History */}
+          {/* Recent Bridge History (Live Updates) */}
           {history.length > 0 && (
             <div className="p-5 flex flex-col gap-3" style={cardStyle}>
               <div className="flex items-center gap-2">
@@ -223,11 +254,11 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
             <div className="grid grid-cols-2 gap-2 mt-1">
               <div className="p-3 flex flex-col gap-1" style={innerCardStyle}>
                 <span className="text-[11px] text-zinc-400">Supported Methods</span>
-                <span className="text-xs font-semibold text-white">Card, Apple Pay, Wire</span>
+                <span className="text-xs font-semibold text-white">Debit, Apple/Google Pay, Bank</span>
               </div>
               <div className="p-3 flex flex-col gap-1" style={innerCardStyle}>
-                <span className="text-[11px] text-zinc-400">Settlement Asset</span>
-                <span className="text-xs font-semibold text-emerald-300">Native USDC</span>
+                <span className="text-[11px] text-zinc-400">Purchase Limits</span>
+                <span className="text-xs font-semibold text-emerald-300">$1 – $10,000 USD</span>
               </div>
             </div>
           </div>
@@ -238,7 +269,7 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
               <h3 className="text-sm font-semibold text-white">Testnet Simulation</h3>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              In testnet mode, onramps run in sandbox sandbox environment. No real funds or credit card charges are
+              In testnet mode, onramps run in a sandbox environment. No real funds or credit card charges are
               processed. You receive testnet USDC for development and testing.
             </p>
           </div>
@@ -260,15 +291,15 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
             <div className="flex flex-col gap-2 mt-1">
               <div className="p-3 flex items-center justify-between" style={innerCardStyle}>
                 <div className="flex items-center gap-2">
-                  <Key className="size-3.5 text-amber-300" />
+                  <ShieldCheck className="size-3.5 text-emerald-400" />
                   <span className="text-xs text-white">No Seed Phrases Required</span>
                 </div>
                 <CheckCircle2 className="size-3.5 text-emerald-400" />
               </div>
               <div className="p-3 flex items-center justify-between" style={innerCardStyle}>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="size-3.5 text-cyan-300" />
-                  <span className="text-xs text-white">Session Key Batching</span>
+                  <Fuel className="size-3.5 text-amber-300" />
+                  <span className="text-xs text-white">Gas Sponsored (Circle Paymaster)</span>
                 </div>
                 <CheckCircle2 className="size-3.5 text-emerald-400" />
               </div>
@@ -278,11 +309,11 @@ export default function TransferIntelligencePanel({ subTab }: TransferIntelligen
           <div className="p-5 flex flex-col gap-3" style={cardStyle}>
             <div className="flex items-center gap-2">
               <Clock className="size-4 text-zinc-400" />
-              <h3 className="text-sm font-semibold text-white">Session Expiration</h3>
+              <h3 className="text-sm font-semibold text-white">Biometric Device Credentials</h3>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Temporary session keys expire automatically after their designated lifespan or spend allowance, ensuring
-              continuous security even across untrusted devices.
+              Keys are generated inside your device's Secure Enclave / TPM and never leave your hardware. Phishing-proof
+              signatures authenticate all on-chain transactions.
             </p>
           </div>
         </>
