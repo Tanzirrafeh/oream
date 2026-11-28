@@ -2,28 +2,38 @@
  * BridgePanel — CCTP cross-chain USDC bridge → Arc Testnet
  * Uses @circle-fin/app-kit + @circle-fin/adapter-viem-v2 with wagmi connector
  */
-import { useState } from 'react'
-import { useAccount, useChainId, useSwitchChain } from 'wagmi'
+import React, { useState } from 'react'
+import { useAccount, useChainId, useSwitchChain, useReadContract } from 'wagmi'
 import { createViemAdapterFromProvider } from '@circle-fin/adapter-viem-v2'
 import { AppKit } from '@circle-fin/app-kit'
-import type { EIP1193Provider } from 'viem'
+import { erc20Abi, formatUnits, type EIP1193Provider } from 'viem'
 import { sepolia, baseSepolia, arbitrumSepolia } from 'viem/chains'
-import { ArrowRight, Loader2, ExternalLink, AlertCircle, CheckCircle2 } from 'lucide-react'
+import {
+  ArrowRight,
+  Loader2,
+  ExternalLink,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  Zap,
+} from 'lucide-react'
 import { toast } from 'sonner'
+import { getUsdc } from '@/onchain-facts'
 
 const appKit = new AppKit()
 
-interface SourceChain {
+export interface SourceChain {
   name: string
   kitId: string          // App Kit chain identifier
   chainId: number        // wagmi / viem numeric chain ID
   flag: string
+  color: string
 }
 
-const SOURCE_CHAINS: SourceChain[] = [
-  { name: 'Ethereum Sepolia', kitId: 'Ethereum_Sepolia', chainId: sepolia.id,        flag: '⟠' },
-  { name: 'Base Sepolia',     kitId: 'Base_Sepolia',     chainId: baseSepolia.id,    flag: '🔵' },
-  { name: 'Arbitrum Sepolia', kitId: 'Arbitrum_Sepolia', chainId: arbitrumSepolia.id,flag: '🔷' },
+export const SOURCE_CHAINS: SourceChain[] = [
+  { name: 'Base Sepolia',     kitId: 'Base_Sepolia',     chainId: baseSepolia.id,     flag: '🔵', color: '#0052FF' },
+  { name: 'Arbitrum Sepolia', kitId: 'Arbitrum_Sepolia', chainId: arbitrumSepolia.id, flag: '🔷', color: '#28A0F0' },
+  { name: 'Ethereum Sepolia', kitId: 'Ethereum_Sepolia', chainId: sepolia.id,         flag: '⟠', color: '#627EEA' },
 ]
 
 type BridgeStep = 'approve' | 'burn' | 'fetchAttestation' | 'mint'
@@ -35,13 +45,13 @@ interface StepState {
 }
 
 const STEP_LABELS: Record<BridgeStep, string> = {
-  approve: 'Approve USDC',
-  burn: 'Burn on source chain',
-  fetchAttestation: 'Circle attestation',
-  mint: 'Mint on Arc Testnet',
+  approve: 'Approve USDC Spend',
+  burn: 'Burn on Source Chain',
+  fetchAttestation: 'Circle CCTP Attestation',
+  mint: 'Mint Native USDC on Arc',
 }
 
-const card: React.CSSProperties = {
+const cardStyle: React.CSSProperties = {
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.14)',
   background: 'rgba(255,255,255,0.06)',
   backdropFilter: 'blur(24px) saturate(180%)',
@@ -50,8 +60,14 @@ const card: React.CSSProperties = {
   borderRadius: '24px',
 }
 
+const innerStyle: React.CSSProperties = {
+  background: 'rgba(255,255,255,0.05)',
+  border: '1px solid rgba(255,255,255,0.08)',
+  borderRadius: '18px',
+}
+
 export default function BridgePanel() {
-  const { connector } = useAccount()
+  const { address, connector } = useAccount()
   const chainId = useChainId()
   const { switchChainAsync } = useSwitchChain()
 
@@ -66,8 +82,24 @@ export default function BridgePanel() {
   })
   const [done, setDone] = useState(false)
 
+  // Source chain USDC balance
+  const sourceUsdcAddress = getUsdc(source.chainId)?.address as `0x${string}` | undefined
+  const { data: sourceBalance } = useReadContract({
+    address: sourceUsdcAddress,
+    abi: erc20Abi,
+    functionName: 'balanceOf',
+    args: address ? [address] : undefined,
+    chainId: source.chainId,
+    query: { enabled: !!address && !!sourceUsdcAddress },
+  })
+
   function resetSteps() {
-    setSteps({ approve: { state: 'pending' }, burn: { state: 'pending' }, fetchAttestation: { state: 'pending' }, mint: { state: 'pending' } })
+    setSteps({
+      approve:          { state: 'pending' },
+      burn:             { state: 'pending' },
+      fetchAttestation: { state: 'pending' },
+      mint:             { state: 'pending' },
+    })
     setDone(false)
   }
 
@@ -77,7 +109,7 @@ export default function BridgePanel() {
     setBridging(true)
 
     try {
-      // Switch wallet to source chain
+      // Switch wallet to source chain if needed
       if (chainId !== source.chainId) {
         await switchChainAsync({ chainId: source.chainId })
       }
@@ -115,16 +147,35 @@ export default function BridgePanel() {
       if (result.state === 'success') {
         setDone(true)
         toast.success(`Bridged ${amount} USDC to Arc Testnet!`)
+
+        // Persist to local bridge history
+        try {
+          const current = JSON.parse(localStorage.getItem('xreserve_bridge_history') || '[]')
+          const updated = [
+            {
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              amount,
+              fromChain: source.name,
+              toChain: 'Arc Testnet',
+              timestamp: Date.now(),
+            },
+            ...current,
+          ].slice(0, 10)
+          localStorage.setItem('xreserve_bridge_history', JSON.stringify(updated))
+        } catch {
+          // ignore
+        }
+
         setAmount('')
       } else {
-        toast.error('Bridge incomplete — check steps below.')
+        toast.error('Bridge incomplete — please verify transaction steps.')
       }
     } catch (err) {
       const msg = (err as Error)?.message ?? ''
       if (msg.toLowerCase().includes('user rejected') || msg.toLowerCase().includes('denied')) {
-        toast.error('Cancelled.')
+        toast.error('Transaction cancelled.')
       } else {
-        toast.error('Bridge failed: ' + msg.slice(0, 80))
+        toast.error('Bridge error: ' + msg.slice(0, 80))
       }
     } finally {
       setBridging(false)
@@ -135,93 +186,188 @@ export default function BridgePanel() {
   const canBridge = !!connector && amountNum > 0 && !bridging
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Info banner */}
-      <div className="flex items-start gap-2 rounded-2xl px-4 py-3"
-           style={{ background: 'rgba(99,102,241,0.07)', border: '1px solid rgba(99,102,241,0.18)' }}>
-        <AlertCircle className="size-4 mt-0.5 shrink-0" style={{ color: '#6366f1' }} />
-        <p className="text-xs" style={{ color: '#a5b4fc' }}>
-          Bridge USDC from another testnet into Arc Testnet via Circle's CCTP — then use it to mint stablecoins here.
-        </p>
-      </div>
+    <div className="flex flex-col gap-4 w-full">
+      {/* Main Bridge Card */}
+      <div className="p-5 flex flex-col gap-4" style={cardStyle}>
+        {/* Spectral Header Strip */}
+        <div
+          className="h-0.5 -mx-5 -mt-5 mb-1 rounded-t-3xl"
+          style={{ background: 'linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899,#f59e0b,#10b981)' }}
+        />
 
-      {/* Source chain selector */}
-      <div className="flex flex-col gap-2 p-5" style={card}>
-        <div className="h-0.5 -mx-5 -mt-5 mb-3 rounded-t-3xl"
-             style={{ background: 'linear-gradient(90deg,#6366f1,#8b5cf6,#ec4899)' }} />
-
-        <label className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>Source chain</label>
-        <div className="flex gap-2 flex-wrap">
-          {SOURCE_CHAINS.map(sc => (
-            <button
-              key={sc.kitId}
-              onClick={() => { setSource(sc); resetSteps() }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all"
-              style={source.kitId === sc.kitId
-                ? { background: 'var(--accent)', color: '#fff' }
-                : { background: 'rgba(255,255,255,0.07)', color: 'var(--ink)' }}
-            >
-              <span>{sc.flag}</span><span>{sc.name}</span>
-            </button>
-          ))}
+        {/* Info Banner */}
+        <div className="flex items-start gap-2.5 rounded-2xl px-3.5 py-2.5 bg-indigo-500/[0.08] border border-indigo-500/20">
+          <ShieldCheck className="size-4 mt-0.5 shrink-0 text-indigo-400" />
+          <p className="text-xs text-indigo-200 leading-relaxed">
+            Deposit native USDC from external testnets to Arc Testnet via Circle CCTP. Zero slippage, 1:1 burn & mint.
+          </p>
         </div>
 
-        {/* Arrow */}
-        <div className="flex items-center gap-3 py-1 mt-1">
-          <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
-          <ArrowRight className="size-4" style={{ color: 'var(--accent)' }} />
-          <span className="text-xs font-medium" style={{ color: 'var(--accent)' }}>Arc Testnet</span>
-          <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.08)' }} />
+        {/* Source Network Selector */}
+        <div className="flex flex-col gap-2">
+          <label className="text-xs font-semibold text-zinc-400">Select Source Chain</label>
+          <div className="grid grid-cols-3 gap-2">
+            {SOURCE_CHAINS.map((sc) => {
+              const isSelected = source.kitId === sc.kitId
+              return (
+                <button
+                  key={sc.kitId}
+                  onClick={() => {
+                    setSource(sc)
+                    resetSteps()
+                  }}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-medium transition-all ${
+                    isSelected
+                      ? 'bg-white/15 text-white font-semibold border border-white/20 shadow-md ring-1 ring-white/10'
+                      : 'bg-white/[0.04] text-zinc-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.07]'
+                  }`}
+                >
+                  <span className="text-sm">{sc.flag}</span>
+                  <span className="truncate">{sc.name.replace(' Sepolia', '')}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
-        {/* Amount */}
-        <div className="rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px' }}>
+        {/* Route Visualizer */}
+        <div className="p-3.5 rounded-2xl bg-black/30 border border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="size-8 rounded-xl bg-white/10 flex items-center justify-center text-sm font-semibold">
+              {source.flag}
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-white">{source.name}</div>
+              <div className="text-[10px] text-zinc-400">Source Network</div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center px-2">
+            <span className="text-[10px] font-mono text-amber-300 flex items-center gap-1">
+              <Zap className="size-3" /> CCTP
+            </span>
+            <div className="flex items-center gap-1 my-0.5">
+              <div className="w-8 sm:w-12 h-px bg-gradient-to-r from-transparent via-amber-300 to-amber-300" />
+              <ArrowRight className="size-3 text-amber-300" />
+            </div>
+            <span className="text-[9px] text-zinc-500">Zero Slippage</span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <div className="size-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xs tracking-wider">
+              ARC
+            </div>
+            <div>
+              <div className="text-xs font-semibold text-white">Arc Testnet</div>
+              <div className="text-[10px] text-emerald-400">Destination</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Amount Input */}
+        <div className="rounded-2xl p-4" style={innerStyle}>
+          <div className="text-xs text-zinc-400 font-medium mb-1">Bridge Amount</div>
           <input
             inputMode="decimal"
             value={amount}
-            onChange={e => { const v = e.target.value.replace(/[^0-9.]/g, ''); if (v === '' || /^\d*\.?\d*$/.test(v)) setAmount(v) }}
+            onChange={(e) => {
+              const v = e.target.value.replace(/[^0-9.]/g, '')
+              if (v === '' || /^\d*\.?\d*$/.test(v)) setAmount(v)
+            }}
             placeholder="0.00"
-            className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:opacity-25"
-            style={{ color: 'var(--ink)' }}
+            className="display w-full bg-transparent text-4xl sm:text-5xl font-extralight tabular-nums outline-none placeholder:text-zinc-700 text-white"
           />
-          <div className="mt-1 text-xs font-medium px-1" style={{ color: 'var(--muted)' }}>USDC</div>
+          <div className="mt-2.5 flex items-center justify-between">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200">
+              USDC
+            </span>
+            <button
+              onClick={() => sourceBalance && setAmount(formatUnits(sourceBalance, 6))}
+              disabled={!sourceBalance}
+              className="text-xs font-semibold text-amber-300 hover:text-amber-200 disabled:opacity-40 tabular-nums transition-colors"
+            >
+              {sourceBalance !== undefined
+                ? `Balance: ${parseFloat(formatUnits(sourceBalance, 6)).toLocaleString('en-US', { maximumFractionDigits: 2 })} USDC · Max`
+                : 'Balance: 0.00'}
+            </button>
+          </div>
         </div>
 
+        {/* Action Button (Cohesive #E8FF1F CTA) */}
         <button
           disabled={!canBridge}
           onClick={() => { void handleBridge() }}
-          className="w-full rounded-2xl py-3.5 text-sm font-semibold text-white transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed mt-1"
-          style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)' }}
+          className="w-full rounded-2xl py-4 text-sm font-semibold transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-black shadow-lg"
+          style={{ background: '#E8FF1F', boxShadow: '0 8px 24px -6px rgba(232,255,31,0.4)' }}
         >
-          {bridging
-            ? <span className="flex items-center justify-center gap-2"><Loader2 className="size-4 animate-spin" />Bridging…</span>
-            : `Bridge ${amountNum > 0 ? amountNum + ' ' : ''}USDC → Arc`}
+          {bridging ? (
+            <span className="flex items-center justify-center gap-2">
+              <Loader2 className="size-4 animate-spin" />
+              Bridging in progress…
+            </span>
+          ) : (
+            `Bridge ${amountNum > 0 ? `${amountNum} ` : ''}USDC → Arc Testnet`
+          )}
         </button>
       </div>
 
-      {/* Step tracker */}
-      {(bridging || done || Object.values(steps).some(s => s.state !== 'pending')) && (
-        <div className="flex flex-col gap-2 p-4 rounded-2xl" style={card}>
-          <div className="text-xs font-semibold mb-1" style={{ color: 'var(--muted)' }}>CCTP steps</div>
+      {/* Step Tracker (Approve → Burn → Attestation → Mint) */}
+      {(bridging || done || Object.values(steps).some((s) => s.state !== 'pending')) && (
+        <div className="p-4 flex flex-col gap-2.5" style={cardStyle}>
+          <div className="text-xs font-semibold text-zinc-400">CCTP Attestation Pipeline</div>
           {(['approve', 'burn', 'fetchAttestation', 'mint'] as BridgeStep[]).map((step, idx) => {
             const s = steps[step]
             const isActive = s.state === 'active'
             const isSuccess = s.state === 'success'
             const isError = s.state === 'error'
             return (
-              <div key={step} className="flex items-center justify-between py-2 px-3 rounded-xl"
-                   style={{ background: isSuccess ? 'rgba(26,128,71,0.07)' : isError ? 'rgba(186,43,76,0.07)' : 'rgba(255,255,255,0.04)', border: `1px solid ${isSuccess ? 'rgba(26,128,71,0.18)' : isError ? 'rgba(186,43,76,0.18)' : 'rgba(255,255,255,0.07)'}` }}>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono" style={{ color: 'var(--subtle)' }}>{idx + 1}</span>
-                  <span className="text-xs font-medium" style={{ color: isSuccess ? 'var(--success)' : isError ? 'var(--danger)' : 'var(--ink)' }}>
+              <div
+                key={step}
+                className="flex items-center justify-between py-2 px-3 rounded-xl transition-colors"
+                style={{
+                  background: isSuccess
+                    ? 'rgba(16,185,129,0.08)'
+                    : isError
+                    ? 'rgba(239,68,68,0.08)'
+                    : 'rgba(255,255,255,0.04)',
+                  border: `1px solid ${
+                    isSuccess
+                      ? 'rgba(16,185,129,0.2)'
+                      : isError
+                      ? 'rgba(239,68,68,0.2)'
+                      : 'rgba(255,255,255,0.07)'
+                  }`,
+                }}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-mono text-zinc-500">{idx + 1}</span>
+                  <span
+                    className={`text-xs font-medium ${
+                      isSuccess
+                        ? 'text-emerald-400'
+                        : isError
+                        ? 'text-rose-400'
+                        : isActive
+                        ? 'text-white'
+                        : 'text-zinc-400'
+                    }`}
+                  >
                     {STEP_LABELS[step]}
                   </span>
-                  {isActive && <Loader2 className="size-3 animate-spin" style={{ color: 'var(--accent)' }} />}
-                  {isSuccess && <CheckCircle2 className="size-3" style={{ color: 'var(--success)' }} />}
+                  {isActive && <Loader2 className="size-3 animate-spin text-amber-300" />}
+                  {isSuccess && <CheckCircle2 className="size-3.5 text-emerald-400" />}
+                  {isError && <AlertCircle className="size-3.5 text-rose-400" />}
                 </div>
+
                 {isSuccess && s.explorerUrl && (
-                  <a href={s.explorerUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs hover:opacity-70" style={{ color: 'var(--accent)' }}>
-                    <ExternalLink className="size-3" />Tx
+                  <a
+                    href={s.explorerUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1 text-xs text-amber-300 hover:text-amber-200 transition-colors"
+                  >
+                    <span>Tx</span>
+                    <ExternalLink className="size-3" />
                   </a>
                 )}
               </div>
