@@ -1,0 +1,1 @@
+const o="flowfi-pending-followup";function e(t){try{localStorage.setItem(o,JSON.stringify(t))}catch{}}function n(){try{const t=localStorage.getItem(o);return t?JSON.parse(t):null}catch{return null}}function l(){try{localStorage.removeItem(o)}catch{}}export{l as c,n as g,e as s};

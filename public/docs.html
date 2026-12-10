@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Oream — Documentation</title>
+    <style>
+      :root {
+        --bg: #090a0d;
+        --surface: #12141a;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #facc15;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+      }
+      .container {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 5rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 1.5rem;
+        margin-bottom: 2.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #fff;
+        text-decoration: none;
+      }
+      .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.55rem 1rem;
+        border-radius: 0.65rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: var(--surface);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #090a0d;
+        border-color: transparent;
+      }
+      h1 { font-size: 2.25rem; font-weight: 700; margin: 0 0 1rem; letter-spacing: -0.02em; }
+      h2 { font-size: 1.45rem; font-weight: 600; margin: 2.75rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+      h3 { font-size: 1.1rem; font-weight: 600; margin: 1.75rem 0 0.75rem; color: #fff; }
+      p { color: var(--muted); margin: 0 0 1rem; }
+      strong { color: #fff; }
+      code {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 0.15rem 0.4rem;
+        border-radius: 0.35rem;
+        font-size: 0.85em;
+        color: #e4e4e7;
+        word-break: break-all;
+      }
+      blockquote {
+        margin: 1.5rem 0;
+        padding: 1rem 1.25rem;
+        background: var(--surface);
+        border-left: 3px solid var(--accent);
+        border-radius: 0.5rem;
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.25rem 0 2rem;
+        font-size: 0.9rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        overflow: hidden;
+      }
+      th, td {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.03); }
+      td { color: var(--muted); }
+      tr:last-child td { border-bottom: none; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a href="/" class="brand">Oream Docs</a>
+        <div class="nav-actions">
+          <a href="/" class="btn">Home</a>
+          <a href="/flowfi/index.html" class="btn btn-primary">Launch App</a>
+        </div>
+      </header>
+
+      <h1>Oream</h1>
+      <p>
+        Your dollars on Arc, all in one flow. Live on <strong>Arc Mainnet</strong>: native USDC, EURC and cirBTC bridging with Circle's Bridge Kit, USDC from Sui over CCTP V2, one balance for USDC, EURC and cirBTC with Circle Gateway, best-price swaps, and Earn &amp; Borrow on Morpho and Aave.
+      </p>
+
+      <blockquote>
+        <strong>Mainnet runs on established infrastructure.</strong> Every mainnet user flow (bridge, swap, Gateway, Earn &amp; Borrow) runs on Circle, Morpho, Aave, KyberSwap, De¹, Uniswap and LI.FI contracts that were already live. Batch payments go through OreamMultiSend, which has no owner, charges no fee and holds no funds. Users sign every browser-wallet step in their own wallet; Oream never holds their funds.
+      </blockquote>
+
+      <h2>Core Capabilities</h2>
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Overview</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Circle Bridge Kit</strong></td><td>Native USDC, EURC and cirBTC to Arc. With Circle's Forwarding Service, Circle completes the mint on Arc, so no Arc gas is needed.</td></tr>
+          <tr><td><strong>USDC from Sui</strong></td><td>Native USDC from Sui to Arc over CCTP V2: burned on Sui, minted on Arc with Circle's attestation.</td></tr>
+          <tr><td><strong>Circle Gateway</strong></td><td>One balance for USDC, EURC and cirBTC across Arc, Base, Ethereum, Arbitrum, Avalanche and World Chain, sendable to any of them (and to Solana) in seconds.</td></tr>
+          <tr><td><strong>Circle Wallet</strong></td><td>Email sign-in, no seed phrase. Circle Developer-Controlled Wallets with the same address on Arc, Base, Ethereum and Arbitrum.</td></tr>
+          <tr><td><strong>Swap</strong></td><td>Best price across KyberSwap, De¹, Uniswap and LI.FI, with the output checked onchain before you sign.</td></tr>
+          <tr><td><strong>Earn &amp; Borrow</strong></td><td>Curated Morpho vaults and the Aave V4 USDC market, compared side by side; borrow USDC or EURC against cirBTC on Morpho, or USDC against EURC on Aave V4.</td></tr>
+          <tr><td><strong>Send &amp; batch payments</strong></td><td>Send any token on Arc, or pay up to 200 addresses in one transaction.</td></tr>
+          <tr><td><strong>Multi-chain portfolio</strong></td><td>The Dashboard shows net worth across Arc and other chains, including DeFi positions, with data from Zerion.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Live on Arc Mainnet</h2>
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Home</strong></td><td>Net worth in dollars, assets held (USDC, EURC, USYC, cirBTC), quick actions for Add funds / Send / Swap / Bridge, an "Ask your wallet" Copilot (read-only), and recent activity.</td></tr>
+          <tr><td><strong>Send &amp; Batch Payment</strong></td><td>Send any token on Arc or send USDC, EURC or cirBTC to up to 200 addresses in one transaction through OreamMultiSend (simulated before signing).</td></tr>
+          <tr><td><strong>Bridge: Native USDC</strong></td><td>Circle Bridge Kit (CCTP V2) with Forwarding Service from 18 source chains. Sign only on the source chain; Circle mints native USDC on Arc with no Arc gas needed.</td></tr>
+          <tr><td><strong>Bridge: EURC &amp; cirBTC</strong></td><td>Native burn-and-mint with no wrapped tokens. EURC from Ethereum, Base and Avalanche; cirBTC from Ethereum.</td></tr>
+          <tr><td><strong>Bridge: Any Token</strong></td><td>Any asset onto or off Arc through LI.FI, with route comparison across EVM, Solana, and Bitcoin wallets.</td></tr>
+          <tr><td><strong>Swap</strong></td><td>Best price on Arc across KyberSwap, De¹, Uniswap and LI.FI, checked onchain before signing.</td></tr>
+          <tr><td><strong>Earn</strong></td><td>USDC Morpho vaults (Bitwise Premium RWA, Galaxy, Keyrock Prime) and Aave V4 USDC market; EURC Morpho vaults (Steakhouse Prime, Gauntlet EURC Prime).</td></tr>
+          <tr><td><strong>Borrow</strong></td><td>Borrow USDC or EURC against cirBTC on Morpho Blue (capped at 70% LTV, live liquidation price) or borrow USDC against EURC on Aave V4 Forex market.</td></tr>
+          <tr><td><strong>Gateway</strong></td><td>Unified balance for USDC, EURC and cirBTC across Arc, Base, Ethereum, Arbitrum, Avalanche and World Chain.</td></tr>
+          <tr><td><strong>Circle Wallet</strong></td><td>Email sign-in with a one-time code, no seed phrase, strict allowlist, and instant withdrawals.</td></tr>
+          <tr><td><strong>Dashboard &amp; History</strong></td><td>Net worth across Arc and other chains, live balances, portfolio split, and full transaction history with explorer links.</td></tr>
+          <tr><td><strong>AI Copilot</strong></td><td>Answers questions about balances and activity and points to the right page; never signs or executes transactions on mainnet.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Mainnet Contracts</h2>
+      <table>
+        <thead>
+          <tr><th>Contract</th><th>Address</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>OreamMultiSend</td><td><code>0xE1aec7Af5dA3b981a8e627FFaDC9b980C499b761</code></td></tr>
+          <tr><td>USDC (6 decimals)</td><td><code>0x3600000000000000000000000000000000000000</code></td></tr>
+          <tr><td>EURC (Circle-official)</td><td><code>0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1</code></td></tr>
+          <tr><td>USYC</td><td><code>0x8a5D989Bbb96929F689B0200f435f53dA42bF490</code></td></tr>
+          <tr><td>cirBTC (Circle-official, 8 decimals)</td><td><code>0x171A4217b86A807A64eB94757Db6849fb4bDbAA0</code></td></tr>
+          <tr><td>CCTP V2 TokenMessengerV2</td><td><code>0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d</code></td></tr>
+          <tr><td>CCTP V2 MessageTransmitterV2</td><td><code>0x81D40F21F12A8F0E3252Bccb954D722d4c464B64</code></td></tr>
+          <tr><td>Gateway Wallet</td><td><code>0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE</code></td></tr>
+          <tr><td>Gateway Minter</td><td><code>0x2222222d7164433c4C09B0b0D809a9b52C04C205</code></td></tr>
+          <tr><td>Morpho Blue</td><td><code>0x34CD04070dD72b14E241112F6d83812Df5Af7fCD</code></td></tr>
+          <tr><td>Aave V4 Core Hub</td><td><code>0x17288dfc86205301064577b98B02b81017e6F79C</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why Arc?</h2>
+      <p>
+        Oream is designed around stablecoins, not speculation. Because USDC is Arc's native gas asset, cross-chain USDC is immediately usable the moment it lands. Users never need ETH or any other gas token; the USDC they hold is both the money they use and the network fee.
+      </p>
+    </div>
+  </body>
+</html>

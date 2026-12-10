@@ -1,8 +1,8 @@
 import React from 'react'
 import { ConnectKitButton } from 'connectkit'
-import { Globe2, Coins, PieChart, ArrowLeftRight, ShieldCheck } from 'lucide-react'
+import { Globe2, PieChart, ArrowLeftRight, ShieldCheck } from 'lucide-react'
 
-export type HubId = 'overview' | 'trade' | 'portfolio' | 'transfer' | 'reserve'
+export type HubId = 'overview' | 'portfolio' | 'transfer' | 'reserve'
 
 export interface HeaderNavProps {
   activeHub: HubId
@@ -43,7 +43,6 @@ export function DotMark() {
 
 const NAV_ITEMS: { id: HubId; label: string; icon: React.ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <Globe2 className="size-4" /> },
-  { id: 'trade', label: 'Trade', icon: <Coins className="size-4" /> },
   { id: 'portfolio', label: 'Portfolio', icon: <PieChart className="size-4" /> },
   { id: 'transfer', label: 'Transfer', icon: <ArrowLeftRight className="size-4" /> },
   { id: 'reserve', label: 'Reserve', icon: <ShieldCheck className="size-4" /> },

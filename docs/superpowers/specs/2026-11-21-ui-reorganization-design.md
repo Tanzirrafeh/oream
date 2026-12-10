@@ -1,4 +1,5 @@
-# UI Reorganization Design Document (Uniswap-Style Navigation)
+
+\# UI Reorganization Design Document (Uniswap-Style Navigation)
 
 **Date:** 2026-11-21  
 **Project:** xReserve (Multi-Currency Stablecoin Mint on Arc Testnet)  

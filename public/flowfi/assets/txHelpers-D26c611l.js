@@ -1,0 +1,1 @@
+async function a(n,e){const t=await n.waitForTransactionReceipt({hash:e});if(t.status!=="success")throw new Error("Transaction was mined but reverted on-chain — no funds moved. Check the transaction on Arcscan for the exact reason.");return t}export{a as w};
